@@ -1,0 +1,837 @@
+---
+title: "Trabalho Final - Elementos de Programação para Estatística"
+subtitle: "Prova 5"
+date: "12/09/2025"
+author: 
+  - "Antonio Paulo Steffen Neto"
+  - "Ingrid Giacomeli"
+  - "Jhullya da Rosa Shalders"
+  - "Pedro Henrique D’Andrea"
+lang: pt-BR
+format: 
+  html:
+    toc: true               
+    number-sections: true   
+    code-fold: false         
+    theme: flatly           
+    highlight-style: tango  
+    code-annotations: true
+bibliography: citations.bib 
+csl: associacao-brasileira-de-normas-tecnicas.csl
+---
+
+# Introdução {#sec-01}
+
+Este trabalho se propõe a ser a parte de conclusão do Módulo 5 da disciplina CE302 - Elementos de Programação para Estatística. Para tal, ele consiste em uma análise de um conjunto de dados disponibilizado pelos professores responsáveis e subsequente desenvolvimento de um aplicativo em Shiny para visualização dos resultados encontrados. Assim, este trabalho apresenta a parte técnica e teórica do que foi realizado pelo grupo. A parte da apresentação em um aplicativo em Shiny, por outro lado, será feita por meio de um vídeo de apresentação. Nesta introdução apresentamos, então, o conjunto de dados escolhido pelo grupo e, também, como a parte escrita do trabalho está estruturada.
+
+Em relação à escolha do conjuntos de dados disponibilizados, o grupo optou pelo conjunto da dados chamado *Allrecipes*. Neste constam dados retirados do site [Allrecipes](https://www.allrecipes.com) sobre receitas, seus países de origem e autores, informações nutricionais, tempo de preparo, avaliações e vezes em que foram reproduzidas. Assim sendo, todas as informações a serem referenciadas no texto têm como fonte a base de dados da própria plataforma @noauthor_allrecipes_nodate.
+
+Como definido pelas instruções dadas pela proposta de trabalho, a formatação deste segue a ordem: Introdução; Materiais e Métodos; Resultados e Discussão; Conclusão e Referências. Muitas das partes integrantes da ordem originalmente indicada apresentam suas próprias subseções, assim sendo, esta introdução conta com duas subseções: Contextualização e Definição do Problema e Objetivos da Análise. A parte de Materiais e Métodos, por sua vez, tem como sbdivisões: Descrição do Conjunto de Dados, Dicionário de Variáveis, Tratamento de Dados e Técnicas Estatísticas e Computacionais (conforme detalhado na @sec-02). Na sequência, são apresentados os Resultados e Discussão, divididos de acordo com temas de análise, com suas respectivas análises e interpretações (o que pode ser consultado pelo leitor diretamente em @sec-03) como será, posteriormente, fácil de analisar com o aplicativo Shiny feito em conjunto com esta parte escrita. Por fim, a Conclusão e as Referências Bibliográficas não apresentam quaisquer divisões.
+
+## Contextualização
+
+O dashboard dinâmico desenvolvido neste trabalho tem como principal objetivo permitir uma navegação e análise rápida dos dados coletados do site de culinária Allrecipes [Allrecipes](https://www.allrecipes.com/). Essa plataforma colaborativa permite que usuários de todo o mundo cadastrem novas receitas, avaliem publicações por meio de comentários e atribuam classificações por estrelas (de 1 a 5). O dashboard, portanto, é essencial para explorar e filtrar essas informações de maneira ágil e intuitiva.
+
+Os dados utilizados neste projeto são provenientes da iniciativa *TidyTuesday*, que fornece semanalmente conjuntos de dados limpos e prontos para análise. Especificamente, o dataset deriva do pacote R tastyR, que organiza os dados do Allrecipes em formato padronizado. Para simplificar a execução do código e reduzir dependências, optou-se por importar apenas o dataset subjacente, sem depender diretamente do pacote.
+
+A alimentação ocupa um papel central na cultura humana, desde as refeições diárias até grandes festividades, sendo frequentemente um momento de comunhão em diferentes culturas e religiões. Nos últimos anos, a relação das pessoas com a comida se tornou mais complexa, influenciada por fatores como internet, fast food e acesso a ingredientes de diversas partes do mundo. Nesse contexto, sites como o Allrecipes surgem como meios importantes de compartilhamento de hábitos alimentares e, para pesquisadores, como fontes valiosas de dados sobre padrões de consumo.
+
+O Allrecipes fornece informações detalhadas sobre as receitas, incluindo origem, autor, tempos de preparo e aspectos nutricionais. A análise desses dados não estruturados se insere na área emergente da Gastronomia Computacional, que aplica técnicas data-driven para estudar e quantificar fenômenos culinários e de consumo alimentar. O volume e a variedade dos dados do site, incluindo avaliações, informações nutricionais e origem geográfica das receitas, constituem um conjunto de dados de nicho ideal para a aplicação de métodos de modelagem estatística e aprendizado de máquina, caso se deseje aprofundar a análise.
+
+## Definição do probelma
+
+Estes dados, inseridos por usuários de todo o mundo, revelam importantes aspectos culturais, comportamentais e tendências alimentares. A grande diversidade de receitas presentes na base – como as cozinhas brasileira, chilena, chinesa, italiana, entre muitas outras apresentando uma clara diversidade cultural e variados hábitos alimentares globais. Analisar essa informação permite identificar as influências geográficas e as tendências de consumo que moldam a culinária mundial.
+
+## Objetivos da Análise
+
+Dado o conjunto de dados escolhido, portanto, é possível fazer uma análise que cubra de maneira completa todas as variáveis a disposição, e, deste modo, explorar e documentar as dinâmicas relacionadas à popularidade de receitas publicadas online. Assim, abrem-se diversas direções de investigação, pois é possível entrelaçar as informações nutricionais com as de ingredientes, além das informações de países de origem, avaliações, tempos de preparo, datas de publicação e sucesso de reprodução.
+
+O objetivo principal da análise,  é o de entender quais as dinâmicas por trás da popularidade de receitas publicadas online na plataforma *Allrecipes*. Assim sendo, a análise é conduzida em partes e em diferentes frentes que englobam os diferentes tipos de variáveis à disposição nos conjuntos de dados disponíveis. As divisões, como foram feitas, se apresentam da seguinte maneira: 
+
+1. **Panorama Geral e Avaliações por Ingredientes (Abas 1 e 3)**: Exploram o perfil nutricional e os ingredientes mais frequentes, relacionando-os às avaliações médias para identificar padrões de popularidade e estilo culinário.
+
+2. **Países e Culinárias (Abas 2 e 5)**: Analisam a origem geográfica das receitas, verificando correlações entre complexidade, tempo de preparo e notas médias, além de identificar padrões de popularidade por país e tipo de cozinha.
+
+3. **Avaliações por Tempo de Preparo (Aba 4)**: Examina se o tempo total de preparo das receitas impacta as avaliações, relacionando praticidade à satisfação do usuário.
+
+4. **Análise Nutricional (Aba 6)**: Traça perfis de calorias, proteínas, gorduras e carboidratos das receitas, comparando cozinhas e avaliando a relação entre nutrientes e desempenho das receitas.
+
+
+# Materiais e Métodos {#sec-02}
+
+Teremos como principal material de apoio, suplemntar aos materiais da disciplina, o livro *R for data science: import, tidy, transform, visualize, and model data*, de autoria de @wickham_r_2017. Também serão utilizados para fundamentação da análise de observações e para o tratamento de variáveis categóricas os conceitos desenvolvidos por @agresti_introduction_2019.
+
+Além de ambos, o presente estudo é informado por trabalhos prévios que investigaram a culinária online. Em particular, serão utilizados os materiais de @trattner_estimating_2017 e @hussain_innovative_2025. O trabalho de Trattner et al. (2017), que analisou a saudabilidade das receitas no [Allrecipes](https://www.allrecipes.com), é um referencial metodológico e contextual crucial para a presente análise. Além disso, também será utilizada como base conceitual o trabalho desenvolvidor por @silva_da_costa_percepcao_2021, que aborda a questão da percepção de internautas sobre receitas publicadas online.
+
+## Conjunto de dados
+
+Os dados utilizados nesse projeto são derivados de um projeto semanal de ciẽncia de dados o TidyTuesday que disponibiliza os dados já tratados e limpos para comunidade. E são retirados so site AllRecipes e disponibilizados no github e no pacote do R tastyR.
+
+O *dataset* principal foi dividido e organizado em três arquivos CSV para facilitar a análise:
+
+-   **`all_recipes.csv`**: Contém os dados gerais e principais das receitas, incluindo o nome, autor, data de publicação, ingredientes em formato *string* original e as informações nutricionais (calorias, gorduras, carboidratos).
+
+-   **`cuisines.csv`**: Contém informações de país/tipo de cozinha, as notas de avaliação (média e total de avaliações) e os tempos de preparo e cozimento das receitas.
+
+``` r
+all_recipes <- readr::read_csv(
+  'https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-09-16/all_recipes.csv',
+  show_col_types = FALSE
+)
+
+cuisines <- readr::read_csv(
+  'https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-09-16/cuisines.csv',
+  show_col_types = FALSE
+)
+```
+Isto feito, podemos dizer que o primeiro conjunto, o maior, chamado `all_recipes`, é constituído de 14.426 observações e 16 variáveis; o segundo, `cuisines`, 2.218 e 17 variáveis. O segundo conjunto tem, portanto, uma variável a mais, esta sendo a variável *country*, uma variável de caracteres que descreve o país de origem da receita. Nas outras variáveis, presentes em ambos os conjuntos de dados, há informações que descrevem as receitas postadas no site, trazendo informações dos autores, url's das receitas, ingredientes e informações nutricionais, tempos de preparo, cozimento e total, avaliações e vezes reproduzidas. Grande parte das variáveis é do tipo numérico, três do tipo caractere e uma do tipo data. 
+
+As observações vêm em uma ordem padrão de índice (definida pelo fornecedor), mas podem ser facilmente classificadas (reordenadas) de acordo com as variáveis disponíveis, como, por exemplo, ordem crescente ou decrescente de calorias, classificação média, ou tempo de preparo, etc. 
+
+### Dicionário de Variáveis
+
+Abaixo, temos um dicionário das variáveis existentes em ambos os conjuntos de dados:
+
+1. `all_recipes`:
+
+| Variável | Tipo de Dado | Descrição Completa |
+|----------|--------------|--------------------|
+| `author` | Caractere/Fator | Nome do usuário que postou a receita |
+| `recipe_name` | Caractere | Nome da receita |
+| `url` | Caractere | Link da receita |
+| `ingredients` | Caractere | Base para contagem de ingredientes |
+| `prep_time` | Numérico | Tempo de preparo (minutos) |
+| `cook_time` | Numérico | Tempo de cozimento (minutos) |
+| `total_time` | Numérico | Tempo total (preparo + cozimento). Variável chave para Complexidade |
+| `servings` | Numérico | Número de porções que a receita produz |
+| `calories` | Numérico | Conteúdo energético (Kcal). Variável chave Nutricional |
+| `fat` | Numérico | Quantidade de gordura (g) |
+| `protein` | Numérico | Quantidade de proteína (g) |
+| `carbs` | Numérico | Quantidade de carboidratos (g) |
+| `avg_rating` | Numérico | Avaliação média (1-5). Métrica de popularidade |
+| `total_rating` | Numérico | Número de avaliações. Métrica de popularidade |
+| `reviews` | Numérico/Inteiro | Número de avaliações recebidas |
+| `date_published` | Data | Data em que a receita foi publicada no site |
+
+2. `cuisines`:
+
+
+| Variável | Tipo de Dado | Descrição Completa |
+| ---------|------------------------- | ---------------- | 
+| `author` | Caractere/Fator | Nome do usuário |
+| `name` | Caractere | Nome da receita |
+| `url` | Caractere | Link da receita |
+| `ingredients` | Caractere | Usado para derivar a contagem de ingredientes |
+| `prep_time` | Numérico | Tempo de preparo (minutos) |
+| `cook_time` | Numérico | Tempo de cozimento (minutos) |
+| `total_time` | Numérico | Tempo total (preparo + cozimento) |
+| `servings` | Numérico | Número de porções |
+| `calories` | Numérico | Conteúdo energético (Kcal) |
+| `fat` | Numérico | Quantidade de gordura (g) |
+| `protein` | Numérico | Quantidade de proteína (g) |
+| `carbs` | Numérico | Quantidade de carboidratos (g) |
+| `avg_rating` | Numérico | Avaliação média (1-5). Métrica de popularidade |
+| `total_rating` | Numérico | Número de avaliações. Métrica de popularidade |
+| `reviews` | Numérico/Inteiro | Número de avaliações recebidas |
+| `date_published` | Data | Data de publicação |
+| `country` | Caractere/Fator | **País de origem.** Variável chave para análise geocultural |
+
+### Pré - Processamentos
+
+#### Conversão e extração de data
+
+Primeiramente foi garantido que a coluna de publicação da receita (data_published) estivesse no formato data/hora para a análise temporal do crescimento do banco de dados (ABA 1), em seguida a extração do ano de publicação em uma variável numérica.
+
+``` r
+library(tidyverse)
+library(lubridate)
+
+all_recipes <- all_recipes %>%
+mutate(date_published = as_datetime(date_published),
+year = year(date_published))
+
+anos_disponiveis <- sort(unique(na.omit(all_recipes$year)))
+if(length(anos_disponiveis) == 0) anos_disponiveis <- year(Sys.Date())
+```
+
+#### Variáveis categóricas de intervalo de tempo
+
+A criação das variáveis categóricas (`tempo_cat` e `nota_cat`) é crucial para as análises exploratórias presentes nas Abas 3 e 4 do Dashboard, pois transformam variáveis contínuas (tempo e nota) em grupos discretos e mais rapidos de visualizar. A variável total_time (tempo total de preparo em minutos) é discretizada para avaliar se receitas rápidas ou demoradas tendem a receber avaliações diferentes.
+
+``` r
+dados_tempo_nota <- cuisines %>%
+ mutate(
+  avg_rating = as.numeric(avg_rating),
+  total_time = as.numeric(total_time),
+  prep_time = as.numeric(prep_time),
+  cook_time = as.numeric(cook_time),
+  tempo_cat = case_when(
+  total_time <= 30 ~ "<30 min",
+  total_time <= 60 ~ "30-60 min",
+  total_time <= 120 ~ "1-2 h",
+  TRUE ~ ">2 h"
+),
+  nota_cat = case_when(
+  avg_rating < 2 ~ "<2",
+  avg_rating < 3 ~ "2-3",
+  avg_rating < 4 ~ "3-4",
+  avg_rating < 5 ~ "4-5",
+  TRUE ~ "5"
+   )
+  )
+```
+
+#### Extração dos ingredientes
+
+O arquivo ***clean_ingredients.csv*** é resultado de um tratamento específico da coluna *ingredientes*. Devido ao formato de cadastro livre na plataforma Allrecipes, os ingredientes eram inseridos de maneira altamente despadronizada, dificultando análises de frequência e correlação.
+
+Para contornar essa limitação inicial, a coluna original foi processada utilizando a **inteligência artificial Gemini**. O objetivo dessa etapa foi gerar uma *string* padronizada de *matchs* para agregar itens similares e permitir uma análise prévia e exploratória de frequência dos ingredientes mais utilizados.
+
+É fundamental reconhecer que esse processamento, embora útil para uma análise rápida, possui limitações. Para resultados mais fidedignos e detalhados, que capturem nuances complexas como sinônimos, quantidades e unidades de medida, seria necessário utilizar ferramentas robustas de Mineração de Dados (Data Mining) e Processamento de Linguagem Natural (NLP) avançado. A ausência de um processamento NLP profundo representa uma das **limitações** deste trabalho.
+
+``` r
+cleaned_ingredients <- readr::read_csv(
+  'https://raw.githubusercontent.com/ingridgiacomeli/trabalho_ce302/refs/heads/main/clean_ingredients.csv',
+  show_col_types = FALSE
+)
+```
+
+A extração dos ingredientes padronizados em cada receita é realizada por duas funções auxiliares presentes no código: get_ingredient_matches e get_ingredient_arr.
+
+A função do R get_ingredient_arr (cujo código é detalhado abaixo) tem como finalidade identificar e extrair os ingredientes padronizados (fornecidos na lista no csv cleaned_ingredients) que estão presentes na descrição completa e original de uma receita (recipe_str).
+
+``` r
+get_ingredient_arr <- function(tokens, recipe_str) {
+    tokens[sapply(tokens, grepl, tolower(recipe_str))]
+}
+```
+
+A função get_ingredient_matches tem o mesmo objetivo da get_ingredient_arr, extrair os tokens padronizados presentes em uma string de receita, mas utiliza métodos otimizados para detecção de strings de texto.
+
+``` r
+get_ingredient_matches <- function(recipe_str, token_list) {
+recipe_str <- tolower(recipe_str)
+token_list[str_detect(recipe_str, fixed(token_list))]
+}
+```
+
+#### Junção de arquivos
+
+O objetivo desta junção foi criar um conjunto de dados único que contenha tanto as informações nutricionais (calorias, proteínas, etc., presentes em `all_recipes`) quanto o país/tipo de cozinha (presente em `cuisines`). Foi realizado em dois momentos (na ABA 1 e na ABA 6) Para ABA 1:
+
+``` r
+nomes_periodo_1 <- reactive({ receitas_filtradas_1() %>% pull(name) })
+
+
+cuisines_filtrado_1 <- reactive({ 
+  cuisines %>% 
+  filter(name %in% nomes_periodo_1()) 
+})
+```
+
+Para ABA 2:
+
+``` r
+dados_nutricional <- inner_join(
+  all_recipes, 
+  cuisines %>% select(name, country), # Seleciona apenas 'name' e 'country' de cuisines
+  by = "name" # Chave de ligação
+  ) %>%
+  filter(!is.na(country))
+```
+
+### Técnicas de Estatísticas e Computacionais Empregradas
+
+-   **Estatística Descritiva:** Uso de frequências absolutas e relativas (Ranking de Cozinhas), médias (Médias Nutricionais), e contagens para as análises de tendência e frequência de ingredientes.
+
+|  |  |  |  |
+|------------------|------------------|------------------|------------------|
+| **Técnica Descritiva** | **Detalhe da Aplicação** | **Objeto/Função no Código** | **Aba** |
+| **Frequência Absoluta** | **Contagem de Receitas por Ano** para análise de tendência. | `receitas_filtradas_1()` e `df <- ... %>% count(year)` | **Aba 1** |
+| **Frequência Absoluta/Relativa** | **Ranking de Cozinhas** (contagem de receitas por país e cálculo da proporção). | `tab_paises_1` (`count(country)` e `mutate(proporcao = ...)`) | **Aba 1** |
+| **Frequência Absoluta** | **Frequência de Ingredientes** (contagem de *tokens* após a tokenização). | `ingredient_filtered_2` e `receitas_tokens_3` (`group_by(ingredient) %>% summarise(n = n())`) | **Aba 2, Aba 3** |
+| **Média** | **Médias Nutricionais** (calorias, proteínas, gorduras, etc.) por cozinha. | `ranking_reativo_6` (`summarise(cal_media = mean(calories), ...)`), `tabela_6` | **Aba 6** |
+| **Média** | **Tempos Médios de Preparo e Cozimento** por cozinha. | `tabela_4` (`summarise(prep_media = mean(prep_time), ...)`) | **Aba 4** |
+
+-   **Análise de Correlação:** Cálculo da **Correlação de Pearson** para verificar a relação entre `quantidade de ingredientes vs. nota média` e `tempo total de preparo vs. nota média` (conforme as abas 3 e 4).
+
+    |  |  |  |  |
+    |------------------|------------------|------------------|------------------|
+    | **Técnica de Correlação** | **Variáveis Analisadas** | **Objeto/Função no Código** | **Aba** |
+    | **Correlação de Pearson** | **Quantidade de Ingredientes** vs. **Nota Média** (`avg_rating`). | `graf_ingredientes_nota_3` (`cor(df$qtd_ingredientes, df$avg_rating, use = "complete.obs")`) | **Aba 3** |
+    | **Correlação de Pearson** | **Tempo Total de Preparo** (`total_time`) vs. **Nota Média** (`avg_rating`). | `grafico_tempo_nota_4` (Função que calcula e exibe `cor(dados_proc$total_time, dados_proc$avg_rating, ...)`). | **Aba 4** |
+    | **Regressão Linear** | Visualização da linha de tendência de correlação. | `geom_smooth(method = "lm", ...)` dentro de `graf_ingredientes_nota_3` e `grafico_tempo_nota_4` | **Aba 3, Aba 4** |
+
+-   **Visualização de Dados Interativa:** Uso das bibliotecas **`ggplot2`**, **`plotly`** e **`wordcloud2`** para a criação de gráficos e nuvem de palavras dinâmicos.
+
+    |  |  |  |  |
+    |------------------|------------------|------------------|------------------|
+    | **Recurso/Biblioteca** | **Detalhe da Aplicação** | **Objeto/Função no Código** | **Aba(s)** |
+    | **`plotly`** | Criação de **gráficos de linha interativos** (tendência) e **gráficos de barras interativos** (frequência de ingredientes). | `renderPlotly({ ... })` em `plot_tendencia_1` e `bar_freq_3` | **Aba 1, Aba 3** |
+    | **`ggplot2`** | Criação de gráficos estáticos (dispersão, barras) para correlações e rankings nutricionais. | `renderPlot({ ggplot(...) })` em `graf_ingredientes_nota_3`, `grafico_frequencia_4`, `scatterPlot_5`, `grafico_6` | **Aba 3, 4, 5, 6** |
+    | **`wordcloud2`** | Criação da **Nuvem de Palavras** para visualização rápida dos ingredientes mais comuns. | `renderWordcloud2({ wordcloud2(...) })` em `wc_plot_2` | **Aba 2** |
+    | **`DT`** | Renderização de **tabelas dinâmicas** (filtráveis, ordenáveis) para rankings e detalhes de receitas. | `renderDT({ datatable(...) })` em `tab_paises_1`, `tbl_ingredientes_2`, `tabela_4`, `table_5`, `tabela_6` | **Todas** |
+
+-   **Desenvolvimento de Aplicação Web:** Utilização da biblioteca **`shiny`** para construir um dashboard interativo, permitindo a exploração dinâmica dos dados pelos usuários.
+
+    |  |  |  |
+    |------------------------|------------------------|------------------------|
+    | **Recurso/Biblioteca** | **Detalhe da Aplicação** | **Execução** |
+    | **`shiny`** | Estrutura central do dashboard, ligando a interface (`ui`) à lógica (`server`) através de **objetos reativos** (`reactive`, `render*`, `input`, `output`). | Função principal `shinyApp(ui, server)` |
+
+## Resultados e discussões {#sec-03}
+
+Será apresentado e discutido os resultados obtidos a partir da análise exploratória dos dados da plataforma Allrecipes, operacionalizados por meio do Dashboard Shiny interativo (Link de publicação).
+
+## ABA 1 - Panorama Geral
+
+A Aba 1 foi idealizada para fornecer uma visão macroscópica da distribuição temporal e geográfica do conjunto de dados, estabelecendo o contexto de popularidade entre os tipo de países / cozinhas e crescimento da plataforma ao longo do tempo. Nessa aba foi analizado:
+
+### Crescimento temporal do banco de dados
+
+Ao longo dos anos é possível observar um grande crescimento de publicaçoes no site. Essa análise pode ser importante para avaliar a popularidade e engajamento do usuário com o site e também se campanhas de marketing estão obtendo sucesso. Também fazer futuramente um estudo com receita entre outros.
+
+```{r setup, message=FALSE}
+library(tidyverse)
+library(lubridate)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(readr)
+
+# 3. Carregamento dos Dados
+all_recipes <- readr::read_csv(
+  url('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-09-16/all_recipes.csv'),
+  show_col_types = FALSE
+)
+
+cuisines <- readr::read_csv(
+  url('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-09-16/cuisines.csv'),
+  show_col_types = FALSE
+)
+
+#Gráfico de Tendência de Crescimento
+
+COR_PRIMARIA <- "#F4A460"
+COR_SECUNDARIA <- "#CD853F"
+
+df_tendencia <- all_recipes %>%
+  mutate(year = year(date_published)) %>%
+  count(year) %>%
+  filter(!is.na(year))
+
+p_tendencia <- ggplot(df_tendencia, aes(x = factor(year), y = n, group = 1)) +
+  geom_line(color = COR_PRIMARIA, linewidth = 1) + 
+  geom_point(color = COR_SECUNDARIA, size = 3) +
+  labs(x = "Ano", y = "Número de receitas publicadas",
+       title = "Receitas Publicadas ao Longo do Tempo") +
+  theme_minimal(base_size = 10) +
+  theme(plot.title = element_text(face = "bold"))
+
+p_tendencia
+```
+
+### Ranking de Proporção do tipo de cozinha no banco de dados
+
+Nessa tabela é possível ver a proporção em relação aos dados totais dos tipos de cozinhas / países cadastrados. Esse dado pode ser importante para avaliar as diversos tipos de culturas e popularidade nos respectivos países e regiões. Também demonstra que há uma falha na coleta de dados já que há muito pouco cadastro de receitas desse tipo proporcionalmente no banco.
+
+```{r, warning=FALSE, message=FALSE}
+library(tidyverse)
+library(dplyr)
+library(knitr)
+library(tidyr)
+
+df_combinado_ranking <- all_recipes %>%
+  select(name) %>%
+  inner_join(cuisines %>% select(name, country), by = "name") %>%
+  filter(!is.na(country)) %>%
+  distinct(name, .keep_all = TRUE) 
+
+df_ranking_final <- df_combinado_ranking %>% 
+  count(country, name = "qtd_receitas") %>% 
+  arrange(desc(qtd_receitas)) %>%
+  mutate(
+    proporcao = qtd_receitas / sum(qtd_receitas),
+     `Proporção (%)` = scales::percent(proporcao, accuracy = 0.01) 
+  ) %>%
+  select(
+    `Cozinha` = country, 
+    `Quantidade de Receitas` = qtd_receitas, 
+    `Proporção (%)`
+  ) %>%
+  head(10) 
+
+knitr::kable(
+  df_ranking_final, 
+  caption = "Ranking das Top 10 Cozinhas por Quantidade de Receitas Publicadas", 
+  align = 'lrc',
+  booktabs = TRUE
+)
+
+
+```
+
+### Número de quantidade de receitas
+
+Esse é um dado direto e mais interessante para o dashboard dinâmico para ver quantas receitas em determinados períodos e é importante para realizar algum estudo.
+
+```{r, message=FALSE, warning=FALSE}
+library(dplyr)
+library(knitr)
+library(readr)
+
+df_geral <- all_recipes
+df_com_pais <- cuisines
+
+total_geral <- nrow(df_geral)
+
+total_com_pais <- df_geral %>%
+  select(name) %>%
+  inner_join(df_com_pais %>% select(name, country), by = "name") %>%
+  filter(!is.na(country)) %>%
+  distinct(name) %>%
+  nrow()
+
+df_resumo_contagem <- tibble(
+  Métrica = c("Total de Receitas no Dataset", "Receitas com País/Cozinha Classificada"),
+  Valor = c(
+    format(total_geral, big.mark = "."),
+    format(total_com_pais, big.mark = ".")
+  )
+  )
+
+knitr::kable(
+  df_resumo_contagem, 
+  caption = "Resumo da Quantidade de Receitas Classificadas",
+  align = 'lr'
+)
+```
+
+## ABA 2 - Ingredientes mais comuns
+
+A Aba 2 tem como objetivo central identificar e visualizar a distribuição de frequência dos ingredientes mais utilizados em todas as receitas do banco de dados ou em um subconjunto filtrado por país.
+
+### Nuvem de Palavras
+
+A nuvem de plavras é um gráfico visual de frequencia de palavras que mais aparecem entre as receitas, o tamanho das palavras proporcionalmente com outras da dimensao de sua popularidade.
+
+```{r message=FALSE, warning=FALSE}
+library(readr)
+library(dplyr)
+library(stringr)
+library(purrr)
+library(wordcloud)
+library(RColorBrewer)
+
+cleaned_ingredients <- read_csv(
+  "https://raw.githubusercontent.com/ingridgiacomeli/trabalho_ce302/refs/heads/main/clean_ingredients.csv",
+  show_col_types = FALSE
+)
+
+get_ingredient_matches <- function(text, valid_terms) {
+  txt <- tolower(text)
+  valid_terms[str_detect(txt, fixed(valid_terms, ignore_case = TRUE))]
+}
+
+nomes_todos <- all_recipes %>% pull(name) %>% unique()
+
+cui_all <- cuisines %>% filter(name %in% nomes_todos)
+
+tok_list <- map(
+  cui_all$ingredients,
+  ~ get_ingredient_matches(.x, cleaned_ingredients$ingredient)
+)
+
+tokens <- tibble(
+  country = rep(cui_all$country, times = sapply(tok_list, length)),
+  ingredient = unlist(tok_list)
+) %>% filter(ingredient != "")
+
+df_wc_data <- tokens %>%
+  count(ingredient, name = "freq", sort = TRUE) %>%
+  slice_head(n = 200)
+
+set.seed(42)
+
+wordcloud(
+  words = df_wc_data$ingredient,
+  freq = df_wc_data$freq,
+  min.freq = 5,
+  max.words = 200,
+  random.order = FALSE,
+  colors = brewer.pal(8, "Dark2")
+)
+```
+### Frequência de ingredientes
+
+Este tabela é um complementar da nuvem de palavras, pois ela quantifica a frequência em que aparecem as palavras na nuvem. 
+
+```{r message=FALSE, warning=FALSE}
+library(readr)
+library(dplyr)
+library(stringr)
+library(purrr)
+library(knitr)
+
+nomes_todos <- all_recipes %>% 
+  filter(!is.na(name)) %>% 
+  pull(name) %>% 
+  unique()
+
+cui_all <- cuisines %>% 
+  filter(name %in% nomes_todos)
+
+get_ingredient_matches <- function(text, valid_terms) {
+  txt <- tolower(text)
+  valid_terms[ str_detect(txt, fixed(valid_terms, ignore_case = TRUE)) ]
+}
+
+tok_list <- map(cui_all$ingredients, ~ get_ingredient_matches(.x, cleaned_ingredients$ingredient))
+
+tokens <- tibble(
+  country = rep(cui_all$country, times = sapply(tok_list, length)),
+  ingredient = unlist(tok_list)
+) %>% filter(ingredient != "")
+
+df_estatico <- tokens %>% 
+  group_by(ingredient) %>% 
+  summarise(freq = n(), .groups = "drop") %>% 
+  arrange(desc(freq)) %>% 
+  slice_head(n = 10) %>% 
+  rename(
+    Ingrediente = ingredient,
+    Frequência = freq
+  )
+
+knitr::kable(
+  df_estatico,
+  caption = "Top 10 Ingredientes — Equivalente ao Shiny com todas as seleções",
+  align = "lc",
+  booktabs = TRUE
+)
+
+```
+
+## ABA 3 - Análise Ingrediente / Nota
+
+A análise da Aba 3 explora a relação entre a complexidade da receita pela quantidade de ingredientes utilizada e a satisfação do usuário, refletida na nota média atribuída . Está análise é crucial para determinar se receitas consideradas mais complexas (com um número maior de ingredientes) tendem a receber avaliações mais altas ou mais baixas, o que orienta o entendimento da dinâmica entre esforço de preparo e recompensa percebida. Os dados gerados ajudam a detectar padrões sobre quais combinações influenciam a nota, mas também fornecem subsídios para orientar a recomendação de receitas mais populares ou adaptáveis, com base na otimização do número de ingredientes.
+
+```{r message=FALSE, warning=FALSE}
+library(readr)
+library(dplyr)
+library(stringr)
+library(ggplot2)
+library(purrr)
+library(tidyr)
+
+
+ingredient_tokens <- cleaned_ingredients$ingredient
+
+get_ingredient_matches <- function(text, valid_terms) {
+  txt <- tolower(text)
+  valid_terms[str_detect(txt, fixed(valid_terms, ignore_case = TRUE))]
+}
+
+
+df_disp <- cuisines %>%
+  filter(!is.na(avg_rating), !is.na(ingredients)) %>%
+  mutate(
+    qtd_ingredientes = str_count(ingredients, ",") + 1,
+    avg_rating = as.numeric(avg_rating)
+  )
+
+correlacao <- cor(df_disp$qtd_ingredientes, df_disp$avg_rating, use = "complete.obs")
+
+ggplot(df_disp, aes(x = qtd_ingredientes, y = avg_rating)) +
+  geom_jitter(alpha = 0.2) +
+  geom_smooth(method = "lm", color = "darkblue") +
+  labs(
+    title = paste("Correlação de Pearson:", round(correlacao, 3)),
+    x = "Quantidade de Ingredientes",
+    y = "Nota Média"
+  ) +
+  theme_minimal()
+
+df_tokens <- cuisines %>%
+  filter(!is.na(avg_rating), !is.na(ingredients)) %>%
+  rowwise() %>%
+  mutate(tokens = list(get_ingredient_matches(ingredients, ingredient_tokens))) %>%
+  ungroup() %>%
+  select(tokens) %>%
+  unnest(tokens) %>%
+  filter(tokens != "")
+
+df_top_ing <- df_tokens %>% count(tokens, sort = TRUE) %>% slice_head(n = 10)
+
+ggplot(df_top_ing, aes(x = reorder(tokens, n), y = n)) +
+  geom_col(fill = "#4682B4") +
+  coord_flip() +
+  labs(
+    x = "Ingrediente",
+    y = "Frequência",
+    title = "Top 10 Ingredientes Mais Frequentes (Versão Estática)"
+  ) +
+  theme_minimal()
+
+df_rank <- cuisines %>%
+  filter(!is.na(avg_rating), !is.na(ingredients)) %>%
+  rowwise() %>%
+  mutate(tokens = list(get_ingredient_matches(ingredients, ingredient_tokens))) %>%
+  ungroup() %>%
+  select(country, tokens) %>%
+  unnest(tokens) %>%
+  filter(tokens != "") %>%
+  group_by(country) %>%
+  summarise(Total_Ingredientes = n(), .groups = "drop") %>%
+  arrange(desc(Total_Ingredientes)) %>%
+  slice_head(n = 10)
+
+df_rank
+```
+
+## ABA 4 - Análise Tempo / Nota
+
+O objetivo da análise na Aba 4 é avaliar como o tempo total de preparo das receitas impacta a nota média recebida pelos usuários, fornecendo insights valiosos sobre as preferências temporais da comunidade AllRecipes . A utilidade destes dados está na capacidade de compreender a relação entre a duração da receita e a satisfação do usuário, permitindo identificar padrões de preferência: receitas rápidas podem ser mais populares devido à praticidade, enquanto receitas que exigem maior tempo de dedicação podem ser percebidas como mais sofisticadas ou complexas. 
+
+```{r message=FALSE, warning=FALSE}
+
+library(readr)
+library(dplyr)
+library(ggplot2)
+
+dados_tempo_nota <- cuisines %>%
+  mutate(
+    avg_rating = as.numeric(avg_rating),
+    total_time = as.numeric(total_time),
+    prep_time = as.numeric(prep_time),
+    cook_time = as.numeric(cook_time),
+    tempo_cat = case_when(
+      total_time <= 30 ~ "<30 min",
+      total_time <= 60 ~ "30-60 min",
+      total_time <= 120 ~ "1-2 h",
+      TRUE ~ ">2 h"
+    ),
+    nota_cat = case_when(
+      avg_rating < 2 ~ "<2",
+      avg_rating < 3 ~ "2-3",
+      avg_rating < 4 ~ "3-4",
+      avg_rating < 5 ~ "4-5",
+      TRUE ~ "5"
+    )
+  )
+
+dados_proc <- dados_tempo_nota %>%
+  filter(
+    !is.na(avg_rating),
+    !is.na(total_time),
+    total_time > 0,
+    total_time <= 480
+  )
+
+correlacao <- cor(dados_proc$total_time, dados_proc$avg_rating, use = "complete.obs")
+
+ggplot(dados_proc, aes(x = total_time, y = avg_rating)) +
+  geom_jitter(alpha = 0.2) +
+  geom_smooth(method = "lm", color = "darkblue") +
+  labs(
+    title = paste("Correlação de Pearson:", round(correlacao, 3)),
+    x = "Tempo Total de Preparo (minutos)",
+    y = "Nota (0–5)"
+  ) +
+  theme_minimal()
+
+df_freq <- dados_tempo_nota %>%
+  filter(!is.na(country)) %>%
+  count(country) %>%
+  arrange(desc(n)) %>%
+  slice_head(n = 10)
+
+ggplot(df_freq, aes(x = reorder(country, n), y = n)) +
+  geom_col(fill = "#4682B4") +
+  coord_flip() +
+  labs(
+    x = "Cozinha",
+    y = "Número de receitas",
+    title = "Top 10 cozinhas — versão estática"
+  ) +
+  theme_minimal()
+
+df_resumo <- dados_tempo_nota %>%
+  group_by(country) %>%
+  summarise(
+    prep_media = round(mean(prep_time, na.rm = TRUE), 1),
+    cook_media = round(mean(cook_time, na.rm = TRUE), 1),
+    n_receitas = n(),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(n_receitas)) %>%
+  slice_head(n = 10)
+
+df_resumo
+```
+
+## ABA 5 - Exploração de notas / Avaliações
+
+A Aba 5 tem como objetivo investigar a confiabilidade das notas médias das receitas em função do número total de avaliações recebidas . Essa análise é fundamental para determinar se receitas com um volume maior de avaliações tendem a apresentar notas médias mais estáveis e representativas, ou se há uma variação significativa, especialmente em receitas que possuem poucas avaliações. Tais dados são importantes pois facilitam a compreensão da influência do volume de avaliações na nota média, ajudando a identificar possíveis vieses, como a maior frequência de notas extremas em receitas que foram pouco avaliadas. 
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+library(DT)
+
+rating_min  <- 3
+rating_max  <- 5
+ratings_min <- 50
+ratings_max <- max(all_recipes$total_ratings, na.rm = TRUE)
+
+dados_filtrados_5 <- all_recipes %>%
+  filter(
+    avg_rating >= rating_min,
+    avg_rating <= rating_max,
+    total_ratings >= ratings_min,
+    total_ratings <= ratings_max
+  )
+
+ggplot(dados_filtrados_5, aes(x = total_ratings, y = avg_rating)) +
+  geom_point(alpha = 0.6) +
+  labs(
+    title = "Dispersão da Nota Média vs Total de Avaliações",
+    x = "Total de Avaliações",
+    y = "Nota Média"
+  ) +
+  theme_minimal()
+
+tabela_5 <- dados_filtrados_5 %>%
+  select(name, avg_rating, total_ratings, url) %>%
+  arrange(desc(total_ratings)) %>%
+  rename(
+    `Nome da Receita` = name,
+    `Nota Média` = avg_rating,
+    `Total de Avaliações` = total_ratings,
+    `URL` = url
+  )
+
+datatable(
+  tabela_5,
+  escape = FALSE,
+  rownames = FALSE,
+  options = list(pageLength = 10)
+)
+```
+
+## ABA 6 - Exploração de notas / Avaliações
+
+A Aba 6 tem como objetivo principal comparar os perfis nutricionais das receitas entre diferentes cozinhas, levando em consideração métricas essenciais como calorias, proteínas, carboidratos e gordura, em conjunto com a nota média atribuída pelos usuários . Essa análise é fundamental para identificar quais tipos de cozinha tendem a apresentar receitas que são, em média, mais calóricas, mais ricas em proteína ou mais equilibradas em sua composição de macronutrientes. Esses dados fornecem insights diretos sobre as características nutricionais típicas de cada culinária, permitindo também correlacionar o consumo de nutrientes específicos com a satisfação do usuário tornando possível verificar se receitas percebidas como mais saudáveis ou mais ingredints recebem avaliações mais favoráveis..
+
+```{r message=FALSE, warning=FALSE}
+library(tidyverse)
+library(DT)
+
+dados_nutricional <- inner_join(all_recipes, cuisines %>% select(name, country), by = "name") %>%
+  filter(!is.na(country))
+
+
+ranking_estatico <- dados_nutricional %>%
+  group_by(country) %>%
+  summarise(
+    n_receitas = n(),
+    cal_media  = mean(calories, na.rm = TRUE),
+    prot_media = mean(protein,  na.rm = TRUE),
+    carb_media = mean(carbs,    na.rm = TRUE),
+    fat_media  = mean(fat,      na.rm = TRUE),
+    nota_media = mean(avg_rating, na.rm = TRUE)
+  ) %>%
+  ungroup()
+
+topN <- 10
+
+tabela_geral <- ranking_estatico %>%
+  arrange(desc(n_receitas)) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 1))) %>%
+  rename(
+    "Cozinha"         = country,
+    "Receitas"        = n_receitas,
+    "Calorias (kcal)" = cal_media,
+    "Proteínas (g)"   = prot_media,
+    "Carboidratos (g)"= carb_media,
+    "Gordura (g)"     = fat_media,
+    "Nota Média"      = nota_media
+  )
+
+datatable(
+  tabela_geral,
+  rownames = FALSE,
+  options = list(pageLength = 15)
+)
+
+nutrientes <- c(
+  "cal_media"  = "Calorias (kcal)",
+  "prot_media" = "Proteína (g)",
+  "carb_media" = "Carboidratos (g)",
+  "fat_media"  = "Gordura (g)"
+)
+
+for (nut in names(nutrientes)) {
+
+  titulo_legivel <- nutrientes[[nut]]
+
+  cat("\n\n## Top", topN, "Cozinhas por", titulo_legivel, "\n\n")
+
+   df_top <- ranking_estatico %>%
+    slice_max(order_by = .data[[nut]], n = topN)
+
+   print(
+    ggplot(df_top, aes(x = reorder(country, .data[[nut]]), y = .data[[nut]])) +
+      geom_col() +
+      coord_flip() +
+      labs(
+        title = paste("Top", topN, "Cozinhas por Média de", titulo_legivel),
+        x = "País / Tipo de Cozinha",
+        y = titulo_legivel
+      ) +
+      theme_minimal()
+  )
+
+   tabela_nut <- df_top %>%
+    mutate(across(where(is.numeric), ~ round(.x, 1))) %>%
+    rename(
+      "Cozinha"         = country,
+      "Receitas"        = n_receitas,
+      "Calorias (kcal)" = cal_media,
+      "Proteína (g)"    = prot_media,
+      "Carboidratos (g)"= carb_media,
+      "Gordura (g)"     = fat_media,
+      "Nota Média"      = nota_media
+    )
+
+  print(
+    datatable(
+      tabela_nut,
+      rownames = FALSE,
+      options = list(pageLength = 10)
+    )
+  )
+}
+```
+
+### Análises e Interpretações
+
+As interpretações centrais do estudo convergem na primazia da qualidade intrínseca sobre o esforço extrínseco. A correlação nula entre o tempo e os ingredientes versus a nota média implica que os usuários valorizam o resultado final da receita sobre o custo de preparo, sugerindo que o foco na otimização do sabor e na clareza da instrução é mais determinante do que a complexidade.
+
+Em contraste, a diferença significativa nas médias de avaliação entre culinárias continentais sugere que as tradições gastronômicas consolidadas (origem) são um forte preditor da qualidade percebida.
+
+A distinção entre popularidade e qualidade, por sua vez, reforça a necessidade de se utilizar métricas ponderadas ao ranquear culinárias. Um alto volume de interesse (popularidade) pode não ser um substituto direto para a excelência percebida (alta média de nota), e a dinâmica temporal do conteúdo é um fator chave para o engajamento na plataforma e suas implicações são discutidas em @sec-04.
+
+# Conclusão {#sec-04}
+
+A aplicação dos métodos e o conjunto de resultados apresentados serviram de base para a construção do aplicativo Shiny, que oferece uma ferramenta de visualização interativa para explorar as dinâmicas de popularidade e qualidade das receitas, tornando os achados acessíveis ao público. Este trabalho conclui, assim, o que foi proposto como Avaliação 5 da disciplina Elementos de Programação para Estatística.
+
+O estudo demonstrou, por meio de análises estatísticas, que o esforço e a complexidade de uma receita não são fatores determinantes para a avaliação final pelos usuários, com o coeficiente de Pearson próximo de zero, indicando independência entre essas variáveis e a satisfação. Em contrapartida, a origem geográfica da culinária exerce influência sobre a avaliação média, sugerindo a relevância da tradição. Além disso, a pesquisa destacou a distinção analítica entre popularidade e qualidade, alertando contra a utilização de métricas de volume como substitutas da percepção de excelência. Em síntese, a satisfação do usuário é guiada principalmente por fatores intrínsecos, como sabor e qualidade de execução, e não por custos de tempo ou esforço.
+
+A análise exploratória dos dados do Allrecipes, facilitada pelo dashboard interativo em Shiny, permitiu traçar um panorama sobre as tendências de crescimento do site e as características que definem a popularidade e o perfil nutricional das cozinhas e países. Os resultados evidenciaram que, embora haja um crescimento contínuo no número de receitas publicadas (ABA 1), as preferências dos usuários são influenciadas por múltiplos fatores. A análise de correlação mostrou que a complexidade da receita, seja em termos de quantidade de ingredientes (ABA 3) ou de tempo total de preparo (ABA 4), não está linearmente associada a notas médias mais altas, sugerindo que a praticidade pode ser relevante para a satisfação ou que outras variáveis estejam em jogo.
+
+A confiabilidade das avaliações foi confirmada pela ABA 5, que evidenciou a estabilidade das notas médias em receitas com alto volume de avaliações, validando a seleção das receitas mais populares. Por fim, o ranking nutricional (ABA 6) destacou diferenças intrínsecas entre as cozinhas, identificando grupos com maior teor calórico ou proteico médio.
+
+Dessa forma, o trabalho não apenas cumpriu o objetivo de caracterizar cozinhas e países, mas também forneceu insights valiosos sobre padrões culinários digitais, ressaltando a importância de equilibrar complexidade, tempo e valor nutricional para o sucesso de uma receita.
+
+# Referências Bibliográficas {#sec-05}
+
